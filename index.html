@@ -258,6 +258,11 @@ document.getElementById("calculate").addEventListener(
 
 document.getElementById("retake").addEventListener(
   "click", () => {
+    // Clear previous assessment result from localStorage
+    if (currentEmail) {
+      localStorage.removeItem(storageKey(currentEmail));
+    }
+    // Reset sliders to default and show fresh assessment
     createQuestions();
     show(assessment);
   }
