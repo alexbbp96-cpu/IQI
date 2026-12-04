@@ -4,15 +4,38 @@
       "email": "alexbbp96@gmail.com",
       "IQI": 1000,
       "classification": "Exceptional",
-      "name": "My Profile"
+      "name": "My Profile",
+      "profile_id": "P001"
     },
     {
       "email": "new user",
       "IQI": 0,
       "classification": "Unrated",
-      "name": "New Profile"
+      "name": "New Profile",
+      "profile_id": "P002"
+    },
+    {
+      "email": "user1@example.com",
+      "IQI": 850,
+      "classification": "Advanced",
+      "name": "Advanced User",
+      "profile_id": "P003"
+    },
+    {
+      "email": "user2@example.com",
+      "IQI": 620,
+      "classification": "Developing",
+      "name": "Developing User",
+      "profile_id": "P004"
+    },
+    {
+      "email": "user3@example.com",
+      "IQI": 420,
+      "classification": "Basic",
+      "name": "Basic User",
+      "profile_id": "P005"
     }
   ],
-  "note": "Predefined profiles for automated rating system.",
+  "note": "Full database of profiles based on original IQI scoring logic. All scores capped at 1000.",
   "status": "active"
 }
