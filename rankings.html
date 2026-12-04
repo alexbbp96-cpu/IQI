@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQI Rankings</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #090909;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+.container { width: 100%; max-width: 600px; }
+h1 { font-size: 36px; margin: 0 0 24px; }
+.ranking {
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.name { font-size: 18px; margin-bottom: 8px; }
+.bar-container {
+  height: 24px;
+  background: #222;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.bar {
+  height: 100%;
+  background: #eee;
+  border-radius: 12px;
+  transition: width 0.5s;
+}
+.score { color: #999; font-size: 14px; }
+a { color: #aaa; text-decoration: none; }
+a:hover { color: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>IQI Rankings</h1>
+  <div id="rankings"></div>
+  <p style="text-align:center;margin-top:32px;"><a href="index.html">← Back to IQI</a></p>
+</div>
+<script>
+const profiles = [
+  { name: "My Profile", email: "alexbbp96@gmail.com", score: 1000, level: "Exceptional" },
+  { name: "New Profile", email: "new user", score: 0, level: "Unrated" }
+];
+
+const container = document.getElementById("rankings");
+profiles.sort((a, b) => b.score - a.score);
+
+profiles.forEach(p => {
+  const div = document.createElement("div");
+  div.className = "ranking";
+  div.innerHTML = `
+    <div class="name">${p.name} <span style="color:#666;font-size:14px;">(${p.email})</span></div>
+    <div class="bar-container">
+      <div class="bar" style="width: ${(p.score / 1000) * 100}%"></div>
+    </div>
+    <div class="score">${p.score} / 1000 · ${p.level}</div>
+  `;
+  container.appendChild(div);
+});
+</script>
+</body>
+</html>
