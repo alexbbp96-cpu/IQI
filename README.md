@@ -4,13 +4,16 @@ A scoring system for evaluating profiles based on multiple criteria: knowledge, 
 
 ## Web Interface
 
-The interactive web version is available in `index.html`. It provides a self-assessment interface that:
+The interactive web version is available in `index.html`. It provides a local analysis of your ChatGPT conversation export:
 
-- Accepts an email to create or retrieve a profile
-- Lets you rate each dimension from 0 to 10
-- Calculates your IQI score (0–1000)
-- Saves results in localStorage
-- Is mobile-friendly (responsive layout with viewport meta tag)
+- Enter an email (optional identifier)
+- Upload your ChatGPT `conversations.json` export
+- Analyzes the history **entirely in your browser** (nothing is uploaded to any server)
+- Calculates a provisional IQI score (0–1000) based on activity patterns
+- Shows breakdown across six metrics
+- Minimalist dark design, mobile-friendly
+
+**Note:** There is no connected database or OpenAI API. Lookup is informational only. All processing is local.
 
 ### Live Site (GitHub Pages)
 
