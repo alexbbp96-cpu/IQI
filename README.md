@@ -1,41 +1,35 @@
 # IQI (IQ Quality Index)
 
-A scoring system for evaluating profiles based on multiple criteria: knowledge, reasoning, creativity, accuracy, execution, and learning.
+**Profile rating system for AI-CV / Agent repositories.**
+
+Determine the rating of profiles based on their AI-CV and Agent repository activity.  
+Database rates all profiles. Searcher allows finding users by rating.
+
+## Concept
+
+1. **Rating of AI-CV / Agent repository profiles**  
+   Profiles are evaluated according to activity and quality in AI-related repositories.
+
+2. **Database of rated profiles**  
+   Central database that assigns and stores IQI scores for all profiles.
+
+3. **Searcher of all users by rating**  
+   Search and filter profiles by name, email, score or classification.
 
 ## Web Interface
 
-The interactive web version is available in `index.html`. It provides a local analysis of your ChatGPT conversation export:
-
-- Enter an email (optional identifier)
-- Upload your ChatGPT `conversations.json` export
-- Analyzes the history **entirely in your browser** (nothing is uploaded to any server)
-- Calculates a provisional IQI score (0–1000) based on activity patterns
-- Shows breakdown across six metrics
-- Minimalist dark design, mobile-friendly
-
-**Note:** There is no connected database or OpenAI API. Lookup is informational only. All processing is local.
+- `index.html` — Profile lookup and self-assessment
+- `rankings.html` — Visualization of ratings
+- `searcher.html` — Search users by rating
 
 ### Live Site (GitHub Pages)
 
-To publish the site:
+1. Settings → Pages
+2. Source: Deploy from a branch
+3. Branch: main / Folder: / (root)
+4. Save
 
-1. Go to repository **Settings** → **Pages**
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**
-3. Select branch **main** and folder **/ (root)**
-4. Click **Save**
-
-After a short deployment, the site will be available at:
-
-**https://alexbbp96-cpu.github.io/IQI/**
-
-## Criteria Weights
-
-- Knowledge: 20%
-- Reasoning: 25%
-- Creativity: 15%
-- Accuracy: 20%
-- Execution: 10%
-- Learning: 10%
+Site: **https://alexbbp96-cpu.github.io/IQI/**
 
 ## Classification Levels
 
@@ -48,10 +42,3 @@ After a short deployment, the site will be available at:
 ## Python Implementation
 
 See `iqi.py` for the core scoring logic.
-
-```python
-from iqi import Profile, classify_profile, evaluate_all_profiles
-
-profile = Profile(profile_id="P003", name="Example", knowledge=80, reasoning=90, ...)
-print(classify_profile(profile))
-```
