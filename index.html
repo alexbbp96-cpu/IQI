@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQI — Intelligence Quality Index</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #090909;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+.container { width: 100%; max-width: 520px; }
+.logo { font-size: 14px; letter-spacing: 5px; color: #999; }
+h1 { font-size: 48px; margin: 24px 0 8px; }
+.subtitle { color: #999; line-height: 1.6; }
+.panel {
+  margin-top: 30px;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 24px;
+  background: #111;
+}
+input[type=email] {
+  width: 100%;
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid #444;
+  border-radius: 9px;
+  background: #080808;
+  color: white;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #eee;
+  color: #111;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover { background: #ccc; }
+.hidden { display: none; }
+.result {
+  text-align: center;
+  padding: 24px 0;
+}
+.score { font-size: 76px; font-weight: bold; }
+.muted { color: #888; font-size: 13px; }
+.question { margin: 22px 0; }
+.question label { display: block; margin-bottom: 10px; }
+input[type=range] { width: 100%; }
+.error { color: #ff7777; margin-top: 12px; }
+footer {
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+  margin-top: 24px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">IQI / PROFILE SYSTEM</div>
+  <h1>IQI</h1>
+  <div class="subtitle">
+    Intelligence Quality Index.<br>
+    Discover your intellectual profile.
+  </div>
+
+  <section class="panel" id="login">
+    <h2>Find your profile</h2>
+    <p class="muted">Enter your email to access or create your IQI profile.</p>
+    <form id="emailForm">
+      <input type="email" id="email"
+        placeholder="Enter your email address"
+        autocomplete="email" required>
+      <button type="submit">Continue</button>
+    </form>
+    <div class="error" id="error"></div>
+  </section>
+
+  <section class="panel hidden" id="assessment">
+    <h2>IQI Assessment</h2>
+    <p class="muted">Rate each dimension from 0 to 10.
+    This first version is a self-assessment.</p>
+
+    <div id="questions"></div>
+    <button id="calculate">Calculate IQI</button>
+  </section>
+
+  <section class="panel hidden" id="result">
+    <div class="result">
+      <div class="muted">YOUR IQI SCORE</div>
+      <div class="score" id="score">0</div>
+      <div class="muted">OUT OF 1000</div>
+      <h2 id="level">Unrated</h2>
+    </div>
+    <p id="profileEmail" class="muted"></p>
+    <button id="retake">Retake assessment</button>
+  </section>
+
+  <footer>
+    IQI 1.0 · Intelligence Quality Index<br>
+    IQI is an independent profile index, not a clinical IQ test.
+  </footer>
+</div>
+
+<script>
+const dimensions = [
+  ["Knowledge", 20],
+  ["Logical reasoning", 25],
+  ["Creativity", 15],
+  ["Information accuracy", 20],
+  ["Practical execution", 10],
+  ["Learning and development", 10]
+];
+
+let currentEmail = "";
+
+const login = document.getElementById("login");
+const assessment = document.getElementById("assessment");
+const result = document.getElementById("result");
+
+function show(section) {
+  [login, assessment, result].forEach(
+    el => el.classList.add("hidden")
+  );
+  section.classList.remove("hidden");
+}
+
+function storageKey(email) {
+  return "iqi_profile_" + email.toLowerCase();
+}
+
+function createQuestions() {
+  const area = document.getElementById("questions");
+  area.innerHTML = "";
+
+  dimensions.forEach(([name, weight], index) => {
+    const div = document.createElement("div");
+    div.className = "question";
+
+    const label = document.createElement("label");
+    label.textContent = name + " (" + weight + "%)";
+
+    const range = document.createElement("input");
+    range.type = "range";
+    range.min = "0";
+    range.max = "10";
+    range.value = "5";
+    range.id = "dimension_" + index;
+
+    const value = document.createElement("div");
+    value.className = "muted";
+    value.textContent = "5 / 10";
+
+    range.addEventListener("input", () => {
+      value.textContent = range.value + " / 10";
+    });
+
+    div.append(label, range, value);
+    area.appendChild(div);
+  });
+}
+
+function showResult(data) {
+  document.getElementById("score").textContent = data.score;
+  document.getElementById("level").textContent = data.level;
+  document.getElementById("profileEmail").textContent =
+    data.email;
+  show(result);
+}
+
+document.getElementById("emailForm").addEventListener(
+  "submit", event => {
+    event.preventDefault();
+
+    const email = document.getElementById("email")
+      .value.trim().toLowerCase();
+
+    if (!email) return;
+
+    currentEmail = email;
+    document.getElementById("error").textContent = "";
+
+    const saved = localStorage.getItem(storageKey(email));
+
+    if (saved) {
+      showResult(JSON.parse(saved));
+    } else {
+      createQuestions();
+      show(assessment);
+    }
+  }
+);
+
+document.getElementById("calculate").addEventListener(
+  "click", () => {
+    let score = 0;
+
+    dimensions.forEach(([name, weight], index) => {
+      const value = Number(
+        document.getElementById("dimension_" + index).value
+      );
+      score += value * 10 * weight;
+    });
+
+    score = Math.round(score);
+
+    let level = "Basic";
+    if (score >= 900) level = "Exceptional";
+    else if (score >= 750) level = "Advanced";
+    else if (score >= 500) level = "Developing";
+
+    const profile = {
+      email: currentEmail,
+      score,
+      level,
+      date: new Date().toISOString()
+    };
+
+    localStorage.setItem(
+      storageKey(currentEmail),
+      JSON.stringify(profile)
+    );
+
+    showResult(profile);
+  }
+);
+
+document.getElementById("retake").addEventListener(
+  "click", () => {
+    createQuestions();
+    show(assessment);
+  }
+);
+</script>
+</body>
+</html>
