@@ -38,7 +38,7 @@ input[type=email] {
   color: white;
   font-size: 16px;
 }
-button {
+button, .link-btn {
   width: 100%;
   padding: 15px;
   border: 0;
@@ -48,8 +48,11 @@ button {
   font-size: 15px;
   font-weight: bold;
   cursor: pointer;
+  text-align: center;
+  display: block;
+  text-decoration: none;
 }
-button:hover { background: #ccc; }
+button:hover, .link-btn:hover { background: #ccc; }
 .hidden { display: none; }
 .result {
   text-align: center;
@@ -107,7 +110,7 @@ footer {
       <h2 id="level">Unrated</h2>
     </div>
     <p id="profileEmail" class="muted"></p>
-    <button id="retake">Retake assessment</button>
+    <a href="rankings.html" class="link-btn">Rating Top 100</a>
   </section>
 
   <footer>
@@ -253,18 +256,6 @@ document.getElementById("calculate").addEventListener(
     );
 
     showResult(profile);
-  }
-);
-
-document.getElementById("retake").addEventListener(
-  "click", () => {
-    // Clear previous assessment result from localStorage
-    if (currentEmail) {
-      localStorage.removeItem(storageKey(currentEmail));
-    }
-    // Reset sliders to default and show fresh assessment
-    createQuestions();
-    show(assessment);
   }
 );
 </script>
