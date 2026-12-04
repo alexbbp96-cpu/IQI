@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IQI Rankings</title>
+<title>IQI Top 100 Ranking</title>
 <style>
 * { box-sizing: border-box; }
 body {
@@ -47,31 +47,36 @@ a:hover { color: #fff; }
 </head>
 <body>
 <div class="container">
-  <h1>IQI Rankings</h1>
+  <h1>IQI Top 100 Ranking</h1>
   <div id="rankings"></div>
   <p style="text-align:center;margin-top:32px;"><a href="index.html">← Back to IQI</a></p>
 </div>
 <script>
 const profiles = [
   { name: "My Profile", email: "alexbbp96@gmail.com", score: 1000, level: "Exceptional" },
+  { name: "Advanced User", email: "user1@example.com", score: 850, level: "Advanced" },
+  { name: "Developing User", email: "user2@example.com", score: 620, level: "Developing" },
+  { name: "Basic User", email: "user3@example.com", score: 420, level: "Basic" },
   { name: "New Profile", email: "new user", score: 0, level: "Unrated" }
 ];
 
 const container = document.getElementById("rankings");
-profiles.sort((a, b) => b.score - a.score);
-
-profiles.forEach(p => {
-  const div = document.createElement("div");
-  div.className = "ranking";
-  div.innerHTML = `
-    <div class="name">${p.name} <span style="color:#666;font-size:14px;">(${p.email})</span></div>
-    <div class="bar-container">
-      <div class="bar" style="width: ${(p.score / 1000) * 100}%"></div>
-    </div>
-    <div class="score">${p.score} / 1000 · ${p.level}</div>
-  `;
-  container.appendChild(div);
-});
+profiles
+  .map(p => ({ ...p, score: Math.min(p.score, 1000) }))
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 100)
+  .forEach(p => {
+    const div = document.createElement("div");
+    div.className = "ranking";
+    div.innerHTML = `
+      <div class="name">${p.name} <span style="color:#666;font-size:14px;">(${p.email})</span></div>
+      <div class="bar-container">
+        <div class="bar" style="width: ${(p.score / 1000) * 100}%"></div>
+      </div>
+      <div class="score">${p.score} / 1000 · ${p.level}</div>
+    `;
+    container.appendChild(div);
+  });
 </script>
 </body>
 </html>
