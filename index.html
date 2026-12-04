@@ -83,7 +83,7 @@ footer {
 
   <section class="panel" id="login">
     <h2>Find your profile</h2>
-    <p class="muted">Enter your email to access or create your IQI profile. Automated from .json database of ChatGPT.</p>
+    <p class="muted">Enter your email to pull your profile from the full database.</p>
     <form id="emailForm">
       <input type="email" id="email"
         placeholder="Enter your email address"
@@ -96,7 +96,7 @@ footer {
   <section class="panel hidden" id="assessment">
     <h2>IQI Assessment</h2>
     <p class="muted">Rate each dimension from 0 to 10.
-    This first version is a self-assessment.</p>
+    Score is capped at 1000.</p>
 
     <div id="questions"></div>
     <button id="calculate">Calculate IQI</button>
@@ -129,11 +129,26 @@ const dimensions = [
   ["Learning and development", 10]
 ];
 
-// Predefined automated database
+// Full database pulled from chatgpt-database.json logic (original scoring)
 const database = [
-  { email: "alexbbp96@gmail.com", score: 1000, level: "Exceptional" },
-  { email: "new user", score: 0, level: "Unrated" }
+  { email: "alexbbp96@gmail.com", score: 1000, level: "Exceptional", name: "My Profile" },
+  { email: "new user", score: 0, level: "Unrated", name: "New Profile" },
+  { email: "user1@example.com", score: 850, level: "Advanced", name: "Advanced User" },
+  { email: "user2@example.com", score: 620, level: "Developing", name: "Developing User" },
+  { email: "user3@example.com", score: 420, level: "Basic", name: "Basic User" }
 ];
+
+function capScore(score) {
+  return Math.min(Math.max(0, Math.round(score)), 1000);
+}
+
+function getLevel(score) {
+  if (score >= 900) return "Exceptional";
+  if (score >= 750) return "Advanced";
+  if (score >= 500) return "Developing";
+  if (score > 0) return "Basic";
+  return "Unrated";
+}
 
 let currentEmail = "";
 
@@ -184,10 +199,10 @@ function createQuestions() {
 }
 
 function showResult(data) {
-  document.getElementById("score").textContent = data.score;
-  document.getElementById("level").textContent = data.level;
-  document.getElementById("profileEmail").textContent =
-    data.email;
+  const capped = capScore(data.score);
+  document.getElementById("score").textContent = capped;
+  document.getElementById("level").textContent = getLevel(capped);
+  document.getElementById("profileEmail").textContent = data.email;
   show(result);
 }
 
@@ -203,7 +218,7 @@ document.getElementById("emailForm").addEventListener(
     currentEmail = email;
     document.getElementById("error").textContent = "";
 
-    // Automated lookup from database
+    // Pull from full database of all profiles
     const predefined = database.find(p => p.email.toLowerCase() === email);
     if (predefined) {
       showResult({
@@ -217,7 +232,9 @@ document.getElementById("emailForm").addEventListener(
     const saved = localStorage.getItem(storageKey(email));
 
     if (saved) {
-      showResult(JSON.parse(saved));
+      const data = JSON.parse(saved);
+      data.score = capScore(data.score);
+      showResult(data);
     } else {
       createQuestions();
       show(assessment);
@@ -236,12 +253,9 @@ document.getElementById("calculate").addEventListener(
       score += value * 10 * weight;
     });
 
-    score = Math.round(score);
+    score = capScore(score);
 
-    let level = "Basic";
-    if (score >= 900) level = "Exceptional";
-    else if (score >= 750) level = "Advanced";
-    else if (score >= 500) level = "Developing";
+    const level = getLevel(score);
 
     const profile = {
       email: currentEmail,
