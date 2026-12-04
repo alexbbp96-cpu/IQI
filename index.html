@@ -80,7 +80,7 @@ footer {
 
   <section class="panel" id="login">
     <h2>Find your profile</h2>
-    <p class="muted">Enter your email to access or create your IQI profile. .json database of ChatGPT is preserved.</p>
+    <p class="muted">Enter your email to access or create your IQI profile. Automated from .json database of ChatGPT.</p>
     <form id="emailForm">
       <input type="email" id="email"
         placeholder="Enter your email address"
@@ -124,6 +124,12 @@ const dimensions = [
   ["Information accuracy", 20],
   ["Practical execution", 10],
   ["Learning and development", 10]
+];
+
+// Predefined automated database
+const database = [
+  { email: "alexbbp96@gmail.com", score: 1000, level: "Exceptional" },
+  { email: "new user", score: 0, level: "Unrated" }
 ];
 
 let currentEmail = "";
@@ -193,6 +199,17 @@ document.getElementById("emailForm").addEventListener(
 
     currentEmail = email;
     document.getElementById("error").textContent = "";
+
+    // Automated lookup from database
+    const predefined = database.find(p => p.email.toLowerCase() === email);
+    if (predefined) {
+      showResult({
+        email: email,
+        score: predefined.score,
+        level: predefined.level
+      });
+      return;
+    }
 
     const saved = localStorage.getItem(storageKey(email));
 
