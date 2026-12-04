@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQI User Searcher</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #090909;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
+}
+.container { width: 100%; max-width: 720px; }
+h1 { font-size: 36px; margin: 0 0 8px; }
+.subtitle { color: #999; margin-bottom: 24px; }
+input[type=text] {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #444;
+  border-radius: 10px;
+  background: #111;
+  color: white;
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+.results { margin-top: 16px; }
+.card {
+  background: #111;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.score { font-size: 28px; font-weight: bold; }
+.level { color: #aaa; font-size: 14px; }
+a { color: #aaa; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>IQI Searcher</h1>
+  <div class="subtitle">Search users by rating · AI-CV / Agent repository profiles</div>
+  <input type="text" id="search" placeholder="Search by email, name or rating...">
+  <div id="results" class="results"></div>
+  <p style="text-align:center;margin-top:40px;"><a href="index.html">← Back to IQI</a> · <a href="rankings.html">Rankings</a></p>
+</div>
+<script>
+// Simulated database of rated profiles (OpenAI-rated vision)
+const database = [
+  { name: "My Profile", email: "alexbbp96@gmail.com", score: 1000, level: "Exceptional", source: "AI-CV / Agent repo" },
+  { name: "New Profile", email: "new user", score: 0, level: "Unrated", source: "AI-CV / Agent repo" }
+];
+
+function render(list) {
+  const container = document.getElementById("results");
+  container.innerHTML = "";
+  if (!list.length) {
+    container.innerHTML = "<p style='color:#666'>No profiles found</p>";
+    return;
+  }
+  list.sort((a,b) => b.score - a.score);
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div>
+        <strong>${p.name}</strong><br>
+        <span style="color:#888;font-size:13px">${p.email} · ${p.source}</span>
+      </div>
+      <div style="text-align:right">
+        <div class="score">${p.score}</div>
+        <div class="level">${p.level}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function filter(q) {
+  q = q.toLowerCase().trim();
+  if (!q) return database;
+  return database.filter(p =>
+    p.name.toLowerCase().includes(q) ||
+    p.email.toLowerCase().includes(q) ||
+    String(p.score).includes(q) ||
+    p.level.toLowerCase().includes(q)
+  );
+}
+
+document.getElementById("search").addEventListener("input", e => {
+  render(filter(e.target.value));
+});
+
+render(database);
+</script>
+</body>
+</html>
