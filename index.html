@@ -2,200 +2,249 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IQI — Intelligence Quality Index</title>
 <style>
-:root{color-scheme:dark;--bg:#090909;--panel:#131313;--line:#303030;--muted:#a0a0a0;--white:#f5f5f5}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
-main{width:100%;max-width:650px}
-.brand{font-size:12px;letter-spacing:5px;color:var(--muted)}
-h1{font-size:48px;letter-spacing:-2px;margin:22px 0 8px}
-.subtitle{color:var(--muted);line-height:1.6}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;margin-top:26px}
-label{display:block;font-size:14px;margin-bottom:10px}
-input[type=email],input[type=file]{width:100%;padding:14px;border:1px solid #444;border-radius:10px;background:#090909;color:white}
-input[type=file]{padding:12px}
-button{width:100%;padding:15px;border:0;border-radius:10px;background:#f0f0f0;color:#111;font-weight:700;font-size:15px;cursor:pointer;margin-top:14px}
-button:disabled{opacity:.45;cursor:not-allowed}
-.note,.muted{font-size:13px;color:var(--muted);line-height:1.55}
-.hidden{display:none!important}
-.score{text-align:center;padding:22px 0}
-.score strong{font-size:76px;letter-spacing:-3px}
-.score small{display:block;color:var(--muted);letter-spacing:2px}
-.metric{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
-.metric:last-child{border:0}
-.metric span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
-.status{margin-top:12px;color:#ddd;font-size:13px;line-height:1.5}
-.error{color:#ff9999}
-footer{color:#666;text-align:center;font-size:12px;margin:24px 0}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #090909;
+  color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+.container { width: 100%; max-width: 520px; }
+.logo { font-size: 14px; letter-spacing: 5px; color: #999; }
+h1 { font-size: 48px; margin: 24px 0 8px; }
+.subtitle { color: #999; line-height: 1.6; }
+.panel {
+  margin-top: 30px;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 24px;
+  background: #111;
+}
+input[type=email] {
+  width: 100%;
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid #444;
+  border-radius: 9px;
+  background: #080808;
+  color: white;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #eee;
+  color: #111;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover { background: #ccc; }
+.hidden { display: none; }
+.result {
+  text-align: center;
+  padding: 24px 0;
+}
+.score { font-size: 76px; font-weight: bold; }
+.muted { color: #888; font-size: 13px; }
+.question { margin: 22px 0; }
+.question label { display: block; margin-bottom: 10px; }
+input[type=range] { width: 100%; }
+.error { color: #ff7777; margin-top: 12px; }
+footer {
+  text-align: center;
+  color: #666;
+  font-size: 12px;
+  margin-top: 24px;
+}
 </style>
 </head>
 <body>
-<main>
-  <div class="brand">PUBLIC PROFILE RATING SYSTEM</div>
+<div class="container">
+  <div class="logo">IQI / PROFILE SYSTEM</div>
   <h1>IQI</h1>
-  <div class="subtitle">Intelligence Quality Index<br>Analysis of intellectual work in ChatGPT.</div>
+  <div class="subtitle">
+    Intelligence Quality Index.<br>
+    Discover your intellectual profile.
+  </div>
 
-  <section class="card" id="start">
-    <h2>Find or create a profile</h2>
-    <p class="note">Enter an email to look up an existing IQI profile, or upload your own ChatGPT data export to create an assessment.</p>
-    <label for="email">Email address</label>
-    <input id="email" type="email" placeholder="name@example.com" autocomplete="email">
-    <button id="lookup">Continue</button>
-    <div id="lookupStatus" class="status" aria-live="polite"></div>
-    <div style="height:18px"></div>
-    <label for="exportFile">ChatGPT export file (conversations.json)</label>
-    <input id="exportFile" type="file" accept=".json,application/json">
-    <p class="note">The export is selected by the profile owner. This demo processes the file in this browser; it does not send conversations to a server.</p>
-    <button id="analyze" disabled>Analyze ChatGPT history</button>
-    <div id="fileStatus" class="status" aria-live="polite"></div>
+  <section class="panel" id="login">
+    <h2>Find your profile</h2>
+    <p class="muted">Enter your email to access or create your IQI profile. .json database of ChatGPT is preserved.</p>
+    <form id="emailForm">
+      <input type="email" id="email"
+        placeholder="Enter your email address"
+        autocomplete="email" required>
+      <button type="submit">Continue</button>
+    </form>
+    <div class="error" id="error"></div>
   </section>
 
-  <section class="card hidden" id="result">
-    <div class="score">
-      <small>PROVISIONAL IQI SCORE</small>
-      <strong id="score">—</strong>
-      <small>OUT OF 1000</small>
+  <section class="panel hidden" id="assessment">
+    <h2>IQI Assessment</h2>
+    <p class="muted">Rate each dimension from 0 to 10.
+    This first version is a self-assessment.</p>
+
+    <div id="questions"></div>
+    <button id="calculate">Calculate IQI</button>
+  </section>
+
+  <section class="panel hidden" id="result">
+    <div class="result">
+      <div class="muted">YOUR IQI SCORE</div>
+      <div class="score" id="score">0</div>
+      <div class="muted">OUT OF 1000</div>
+      <h2 id="level">Unrated</h2>
     </div>
-    <p id="resultEmail" class="note" style="text-align:center"></p>
-    <div id="metrics"></div>
-    <p class="note" id="caveat"></p>
-    <button id="back">Back</button>
+    <p id="profileEmail" class="muted"></p>
+    <button id="retake">Retake assessment</button>
   </section>
-  <footer>IQI 1.0 · A profile-work index, not a clinical IQ test.</footer>
-</main>
+
+  <footer>
+    IQI 1.0 · Intelligence Quality Index<br>
+    IQI is an independent profile index, not a clinical IQ test.
+  </footer>
+</div>
+
 <script>
-const $ = id => document.getElementById(id);
-let selectedFile = null;
+const dimensions = [
+  ["Knowledge", 20],
+  ["Logical reasoning", 25],
+  ["Creativity", 15],
+  ["Information accuracy", 20],
+  ["Practical execution", 10],
+  ["Learning and development", 10]
+];
 
-$('exportFile').addEventListener('change', () => {
-  selectedFile = $('exportFile').files[0] || null;
-  $('analyze').disabled = !selectedFile;
-  $('fileStatus').textContent = selectedFile
-    ? `Selected: ${selectedFile.name}. The file will be processed locally.`
-    : '';
-});
+let currentEmail = "";
 
-$('lookup').addEventListener('click', () => {
-  const email = $('email').value.trim().toLowerCase();
-  if (!/[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    $('lookupStatus').textContent = 'Enter a valid email address.';
-    $('lookupStatus').className = 'status error';
-    return;
-  }
-  $('lookupStatus').textContent =
-    'No connected IQI database is configured yet. Upload a ChatGPT export to generate a provisional assessment.';
-  $('lookupStatus').className = 'status';
-});
+const login = document.getElementById("login");
+const assessment = document.getElementById("assessment");
+const result = document.getElementById("result");
 
-function flattenText(value, out = []) {
-  if (value == null) return out;
-  if (typeof value === 'string') { out.push(value); return out; }
-  if (Array.isArray(value)) { value.forEach(v => flattenText(v, out)); return out; }
-  if (typeof value === 'object') {
-    if (typeof value.text === 'string') out.push(value.text);
-    else Object.values(value).forEach(v => flattenText(v, out));
-  }
-  return out;
+function show(section) {
+  [login, assessment, result].forEach(
+    el => el.classList.add("hidden")
+  );
+  section.classList.remove("hidden");
 }
-function getConversationMessages(conversations) {
-  const messages = [];
-  for (const conv of conversations) {
-    const mapping = conv && conv.mapping;
-    if (mapping && typeof mapping === 'object') {
-      for (const node of Object.values(mapping)) {
-        const msg = node && node.message;
-        if (!msg || !msg.author) continue;
-        const role = msg.author.role || 'unknown';
-        const text = flattenText(msg.content || {}).join(' ').trim();
-        if (text) messages.push({role, text});
-      }
-    } else if (Array.isArray(conv.messages)) {
-      for (const msg of conv.messages) {
-        const role = msg.role || msg.author?.role || 'unknown';
-        const text = flattenText(msg.content || msg.text || {}).join(' ').trim();
-        if (text) messages.push({role, text});
-      }
+
+function storageKey(email) {
+  return "iqi_profile_" + email.toLowerCase();
+}
+
+function createQuestions() {
+  const area = document.getElementById("questions");
+  area.innerHTML = "";
+
+  dimensions.forEach(([name, weight], index) => {
+    const div = document.createElement("div");
+    div.className = "question";
+
+    const label = document.createElement("label");
+    label.textContent = name + " (" + weight + "%)";
+
+    const range = document.createElement("input");
+    range.type = "range";
+    range.min = "0";
+    range.max = "10";
+    range.value = "5";
+    range.id = "dimension_" + index;
+
+    const value = document.createElement("div");
+    value.className = "muted";
+    value.textContent = "5 / 10";
+
+    range.addEventListener("input", () => {
+      value.textContent = range.value + " / 10";
+    });
+
+    div.append(label, range, value);
+    area.appendChild(div);
+  });
+}
+
+function showResult(data) {
+  document.getElementById("score").textContent = data.score;
+  document.getElementById("level").textContent = data.level;
+  document.getElementById("profileEmail").textContent =
+    data.email;
+  show(result);
+}
+
+document.getElementById("emailForm").addEventListener(
+  "submit", event => {
+    event.preventDefault();
+
+    const email = document.getElementById("email")
+      .value.trim().toLowerCase();
+
+    if (!email) return;
+
+    currentEmail = email;
+    document.getElementById("error").textContent = "";
+
+    const saved = localStorage.getItem(storageKey(email));
+
+    if (saved) {
+      showResult(JSON.parse(saved));
+    } else {
+      createQuestions();
+      show(assessment);
     }
   }
-  return messages;
-}
-const words = s => (s.match(/[\p{L}\p{N}]+/gu) || []);
-function clamp(n,min=0,max=1000){return Math.max(min,Math.min(max,n));}
-function assess(messages) {
-  const user = messages.filter(m => m.role === 'user');
-  const assistant = messages.filter(m => m.role === 'assistant');
-  const userText = user.map(m=>m.text).join(' ');
-  const allText = messages.map(m=>m.text).join(' ');
-  const userWords = user.reduce((n,m)=>n+words(m.text).length,0);
-  const userCount = user.length;
-  const avg = userCount ? userWords/userCount : 0;
-  const questionCount = (userText.match(/\?/g)||[]).length;
-  const longPrompts = user.filter(m=>words(m.text).length>=35).length;
-  const iterative = user.filter(m=>/\b(why|how|compare|analy[sz]e|evaluate|design|build|improve|debug|почему|как|сравни|проанализ|оцени|разработ|улучши)\b/i.test(m.text)).length;
-  const constraints = user.filter(m=>/\b(must|should|require|constraint|criteria|format|необходимо|услови|критери|формат)\b/i.test(m.text)).length;
-  const followups = Math.max(0,userCount-1);
-  const safeRatio = (a,b)=>b ? a/b : 0;
+);
 
-  // Transparent, lightweight proxy indicators. These are not validated psychometrics.
-  const taskQuality = clamp(180 + 500*safeRatio(longPrompts,userCount) + 220*safeRatio(constraints,userCount));
-  const reasoning = clamp(160 + 500*safeRatio(questionCount,userCount) + 260*safeRatio(iterative,userCount));
-  const informationWork = clamp(180 + 600*safeRatio(userWords,userCount*80));
-  const creativity = clamp(180 + 500*safeRatio(user.filter(m=>/\b(idea|imagine|create|invent|concept|design|идея|придум|создай|концепц|дизайн)\b/i.test(m.text)).length,userCount));
-  const problemSolving = clamp(150 + 650*safeRatio(user.filter(m=>/\b(solve|fix|error|problem|debug|implement|реши|исправ|ошиб|проблем|внедри)\b/i.test(m.text)).length,userCount));
-  const learning = clamp(180 + 500*safeRatio(followups,userCount+10) + 250*safeRatio(user.filter(m=>/\b(learn|understand|explain|teach|объясни|изучи|понять|обуч)\b/i.test(m.text)).length,userCount));
-  const metrics = [
-    ['Task formulation',taskQuality,20],
-    ['Reasoning activity',reasoning,20],
-    ['Information work',informationWork,15],
-    ['Creative activity',creativity,15],
-    ['Problem-solving activity',problemSolving,20],
-    ['Learning activity',learning,10]
-  ];
-  const score = Math.round(metrics.reduce((s,m)=>s+m[1]*m[2]/100,0));
-  return {score,metrics,userCount,assistantCount:assistant.length,userWords};
-}
-$('analyze').addEventListener('click', async () => {
-  if (!selectedFile) return;
-  $('fileStatus').textContent = 'Reading and analyzing the export…';
-  try {
-    const raw = await selectedFile.text();
-    const parsed = JSON.parse(raw);
-    const conversations = Array.isArray(parsed) ? parsed :
-      (Array.isArray(parsed.conversations) ? parsed.conversations : null);
-    if (!conversations) throw new Error('Unsupported export format. Select conversations.json from your ChatGPT export.');
-    const messages = getConversationMessages(conversations);
-    if (!messages.some(m=>m.role==='user')) throw new Error('No user messages were found in this file.');
-    const data = assess(messages);
-    const email = $('email').value.trim().toLowerCase();
-    $('score').textContent = data.score;
-    $('resultEmail').textContent = email ? `Profile identifier: ${email}` : 'Email not provided';
-    $('metrics').innerHTML = '';
-    data.metrics.forEach(([name,value,weight]) => {
-      const row = document.createElement('div');
-      row.className = 'metric';
-      const left = document.createElement('span');
-      left.textContent = `${name} (${weight}%)`;
-      const right = document.createElement('span');
-      right.textContent = `${Math.round(value)}/1000`;
-      row.append(left,right);
-      $('metrics').append(row);
+document.getElementById("calculate").addEventListener(
+  "click", () => {
+    let score = 0;
+
+    dimensions.forEach(([name, weight], index) => {
+      const value = Number(
+        document.getElementById("dimension_" + index).value
+      );
+      score += value * 10 * weight;
     });
-    $('caveat').textContent =
-      `Analyzed ${data.userCount} user messages and ${data.assistantCount} assistant messages (${data.userWords} user words). This is an experimental heuristic based on activity patterns, not an AI-validated assessment of intelligence. The file has not been uploaded or saved.`;
-    $('start').classList.add('hidden');
-    $('result').classList.remove('hidden');
-    $('fileStatus').textContent = '';
-  } catch (err) {
-    $('fileStatus').textContent = err.message || 'Could not analyze this file.';
-    $('fileStatus').className = 'status error';
+
+    score = Math.round(score);
+
+    let level = "Basic";
+    if (score >= 900) level = "Exceptional";
+    else if (score >= 750) level = "Advanced";
+    else if (score >= 500) level = "Developing";
+
+    const profile = {
+      email: currentEmail,
+      score,
+      level,
+      date: new Date().toISOString()
+    };
+
+    localStorage.setItem(
+      storageKey(currentEmail),
+      JSON.stringify(profile)
+    );
+
+    showResult(profile);
   }
-});
-$('back').addEventListener('click',()=>{
-  $('result').classList.add('hidden');
-  $('start').classList.remove('hidden');
-});
+);
+
+document.getElementById("retake").addEventListener(
+  "click", () => {
+    createQuestions();
+    show(assessment);
+  }
+);
 </script>
 </body>
 </html>
